@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="assets/logopet.png" type="image/x-icon">
+  <title>deFang · Gestió</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- LOGIN (overlay; amagat quan hi ha sessió) -->
+  <section id="loginView" class="login-view" style="display:none;">
+    <div class="login-card">
+      <img src="assets/logo.png" class="login-logo" alt="deFang" />
+      <h2>Accés</h2>
+      <form id="loginForm" class="form">
+        <div class="form-row">
+          <label>Email</label>
+          <input type="email" id="loginEmail" required autocomplete="username">
+        </div>
+        <div class="form-row">
+          <label>Contrasenya</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password">
+        </div>
+        <button class="btn primary" type="submit">Entrar</button>
+        <div id="loginError" class="hint" style="color:#c62828"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <!-- Logo (esquerra) -->
+    <div class="brand">
+      <img src="assets/logo.png" alt="deFang" class="logo">
+    </div>
+
+    <!-- Navegació (escriptori) -->
+    <nav class="nav">
+      <button class="nav-btn active" data-target="resum">Resum mensual</button>
+      <button class="nav-btn" data-target="ingressos">Vendes</button>
+      <button class="nav-btn" data-target="despeses">Despeses</button>
+      <button class="nav-btn" data-target="tallers">Tallers</button>
+    </nav>
+
+    <!-- Selector de mes (dreta) -->
+    <div class="header-month pretty" aria-label="Selector de mes">
+      <button id="prevMonth" class="chip-nav" aria-label="Mes anterior">‹</button>
+      <button id="activeMonthLabel" class="chip-month" type="button"></button>
+      <input type="month" id="activeMonthPicker" />
+      <button id="nextMonth" class="chip-nav" aria-label="Mes següent">›</button>
+    </div>
+
+    <!-- Menú hamburguesa (mòbil) -->
+    <button id="menuBtn" class="hamburger" aria-label="Menú" aria-haspopup="true" aria-expanded="false" aria-controls="mobileMenu">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
+  </header>
+
+  <!-- Menú mòbil -->
+  <div id="mobileMenu" class="mobile-menu" hidden>
+    <button class="mobile-item" data-target="resum">Resum mensual</button>
+    <button class="mobile-item" data-target="ingressos">Vendes</button>
+    <button class="mobile-item" data-target="despeses">Despeses</button>
+    <button class="mobile-item" data-target="tallers">Tallers</button>
+  </div>
+  <div id="menuBackdrop" class="menu-backdrop" hidden></div>
+
+  <!-- CONTINGUT -->
+  <main class="container" style="display:none;">
+
+    <!-- RESUM -->
+    <section id="resum" class="view show">
+      <div class="section-header">
+        <h2>Resum mensual</h2>
+        <div class="actions-row">
+          <div class="month-banner">Mes actiu: <strong id="monthSummaryText">—</strong></div>
+        </div>
+      </div>
+
+      <div class="grid three">
+        <div class="card kpi-big">
+          <span>Ingressos</span>
+          <strong id="sumIncome">€0,00</strong>
+        </div>
+        <div class="card kpi-big">
+          <span>Despeses</span>
+          <strong id="sumExpense">€0,00</strong>
+        </div>
+        <div class="card kpi-big">
+          <span>Balanç</span>
+          <strong id="sumBalance">€0,00</strong>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-head">
+          <h3>Exportació anual</h3>
+          <span id="exportYearBadge" class="chip year">ANY —</span>
+        </div>
+        <div class="export-row">
+          <button id="exportExcelBtn" class="btn icon">Exportar Excel</button>
+          <button id="exportPdfBtn" class="btn icon">Exportar PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VENDES (abans “ingressos”) -->
+    <section id="ingressos" class="view">
+      <div class="section-header">
+        <h2>Vendes <span id="incomeChip" class="chip total">€0,00</span></h2>
+        <div class="month-banner">Mes actiu: <strong id="monthIncomeText">—</strong></div>
+      </div>
+
+      <!-- BOTÓ desplegable secció (mòbil) -->
+      <button type="button" id="incomeSectionToggle" class="section-toggle">Afegir<span class="caret"></span></button>
+
+      <!-- Collapsible (formulari + plantilles) -->
+      <div id="incomeCollapsible" class="collapsible-area">
+        <div class="grid two">
+
+          <!-- FORMULARI VENDA -->
+          <div class="card">
+            <form id="incomeForm" class="form" data-collapsible="mobile">
+              <div class="form-row">
+                <label>Data</label>
+                <input type="date" id="incomeDate" required />
+              </div>
+
+              <div class="form-row">
+                <label>Peça</label>
+                <input type="text" id="salePiece" />
+                <!-- compatibilitat antiga -->
+                <input type="hidden" id="incomeTitle" />
+              </div>
+
+              <div class="form-row">
+                <label>Tipus de fang</label>
+                <input type="text" id="saleClay" />
+              </div>
+
+              <div class="form-row">
+                <label>Color / Disseny</label>
+                <input type="text" id="saleDesign"/>
+              </div>
+
+              <div class="form-row">
+                <label>Tipus de venda</label>
+                <select id="saleType">
+                  <option value="stock">Stock</option>
+                  <option value="encarrec">Encàrrec</option>
+                  <option value="outlet">Outlet</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <label>Preu (€)</label>
+                <input type="number" id="incomePrice" step="0.01" min="0" required />
+              </div>
+
+              <div class="form-row">
+                <label>Quantitat</label>
+                <input type="number" id="saleQty" min="1" step="1" value="1" />
+              </div>
+
+              <div class="form-row">
+                <label>Total (automàtic)</label>
+                <input type="text" id="saleTotal" readonly />
+              </div>
+
+              <div class="form-row">
+                <label>Mètode de pagament</label>
+                <div class="chips" id="incomePayChips">
+                  <button type="button" class="chip opt" data-value="efectiu">Efectiu</button>
+                  <button type="button" class="chip opt selected" data-value="targeta">Targeta</button>
+                </div>
+                <input type="hidden" id="incomePay" value="targeta" />
+              </div>
+
+              <div class="form-row">
+                <label>Comentaris</label>
+                <textarea id="incomeNotes" rows="2" placeholder="Opcional"></textarea>
+              </div>
+
+              <div class="actions-row">
+                <button type="button" class="btn subtle" id="incomeCancelBtn">Cancel·lar</button>
+                <button class="btn primary" type="submit">Desar venda</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- PLANTILLES VENDES -->
+          <div class="card">
+            <div class="card-head">
+              <h3>Plantilles de vendes</h3>
+              <button id="openIncomeTpl" class="btn icon">Nova plantilla</button>
+            </div>
+            <div id="incomeTplStrip" class="tpl-strip"></div>
+            <div id="incomeTplList" class="tpl-list"></div>
+            <div class="hint mt">Clica “Usar” per preomplir el formulari.</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- HISTORIAL DEL MES -->
+      <div class="card mt">
+        <div class="card-head">
+          <h3>Historial del mes</h3>
+          <div class="kpis">
+            <div class="kpi"><span>Total vendes</span><strong id="incomeTotal">€0,00</strong></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>
+  <button type="button" id="incomeDateSortBtn" class="th-sort">
+    Data <span id="incomeDateSortIcon" class="sort-arrow">▼</span>
+  </button>
+</th>
+<th>Peça</th><th>Fang</th><th>Disseny</th><th>Tipus</th><th>Preu</th><th>Quant.</th><th>Total</th><th>Mètode</th><th>Comentaris</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="incomeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DESPESES -->
+    <section id="despeses" class="view">
+      <div class="section-header">
+        <h2>Despeses <span id="expenseChip" class="chip total">€0,00</span></h2>
+        <div class="month-banner">Mes actiu: <strong id="monthExpenseText">—</strong></div>
+      </div>
+
+      <!-- BOTÓ desplegable secció (mòbil) -->
+      <button type="button" id="expenseSectionToggle" class="section-toggle">Afegir<span class="caret"></span></button>
+
+      <!-- Collapsible (formulari + plantilles) -->
+      <div id="expenseCollapsible" class="collapsible-area">
+        <div class="grid two">
+
+          <!-- FORMULARI DESPESA -->
+          <div class="card">
+            <form id="expenseForm" class="form" data-collapsible="mobile">
+              <div class="form-row">
+                <label>Empresa</label>
+                <input type="text" id="expenseCompany" />
+              </div>
+              <div class="form-row">
+                <label>Import (€)</label>
+                <input type="number" id="expensePrice" step="0.01" min="0" required />
+              </div>
+              <div class="form-row">
+                <label>IVA (€)</label>
+                <input type="number" id="expenseIVA" step="0.01" min="0" />
+              </div>
+           <div class="form-row">
+            <label>Base (€)</label>
+            <input type="number" id="expenseBase" step="0.01" min="0" />
+            <div id="expenseMathWarn" class="hint warn" style="display:none;"></div>
+          </div>
+
+
+              <div class="form-row">
+                <label>Data</label>
+                <input type="date" id="expenseDate" required />
+              </div>
+              <div class="form-row">
+                <label>Notes</label>
+                <textarea id="expenseNotes" rows="2" placeholder="Opcional"></textarea>
+              </div>
+              <div class="actions-row">
+                <button class="btn primary" type="submit">Desar despesa</button>
+                <button class="btn subtle" id="expenseCancelBtn" type="button">Cancel·lar</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- PLANTILLES DESPESES -->
+          <div class="card">
+            <div class="card-head">
+              <h3>Plantilles de despeses</h3>
+              <button id="openExpenseTpl" class="btn icon">Nova plantilla</button>
+            </div>
+            <div id="expenseTplStrip" class="tpl-strip"></div>
+            <div id="expenseTplList" class="tpl-list"></div>
+            <div class="hint mt">Clica “Usar” per preomplir el formulari.</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- HISTORIAL DEL MES -->
+      <div class="card mt">
+        <div class="card-head">
+          <h3>Historial del mes</h3>
+          <div class="kpis">
+            <div class="kpi"><span>Total despeses</span><strong id="expenseTotal">€0,00</strong></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>
+  <button type="button" id="expenseDateSortBtn" class="th-sort">
+    Data <span id="expenseDateSortIcon" class="sort-arrow">▼</span>
+  </button>
+</th>
+<th>Empresa</th><th>Import</th><th>IVA</th><th>Base</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="expenseTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TALLERS -->
+    <section id="tallers" class="view">
+      <div class="section-header">
+        <h2>Tallers <span id="tallerChip" class="chip total">€0,00</span></h2>
+        <div class="month-banner">Mes actiu: <strong id="monthTallerText">—</strong></div>
+      </div>
+
+      <!-- BOTÓ desplegable secció (mòbil) -->
+      <button type="button" id="tallerSectionToggle" class="section-toggle">Afegir<span class="caret"></span></button>
+
+      <!-- Collapsible (formulari + plantilles) -->
+      <div id="tallerCollapsible" class="collapsible-area">
+        <div class="grid two">
+
+          <!-- FORMULARI TALLER -->
+          <div class="card">
+            <form id="tallerForm" class="form" data-collapsible="mobile">
+              <div class="form-row">
+                <label>Data</label>
+                <input type="date" id="tallerDate" required />
+              </div>
+              <div class="form-row">
+                <label>Tipus de taller</label>
+                <select id="tallerType">
+                  <option value="setmanal">Setmanal</option>
+                  <option value="dissabtes">Dissabtes</option>
+                  <option value="casal">Casal</option>
+                  <option value="puntual">Puntual</option>
+                  <option value="val regal">Val Regal</option>
+                  <option value="__custom__">Personalitzat…</option>
+
+
+                </select>
+<div class="form-row" id="tallerTypeCustomRow" style="display:none">
+  <label>Tipus personalitzat</label>
+  <input type="text" id="tallerTypeCustom" placeholder="Escriu el tipus de taller…" />
+</div>
+
+
+              </div>
+              <div class="form-row">
+                <label>Preu (€)</label>
+                <input type="number" id="tallerPrice" step="0.01" min="0" required />
+              </div>
+              <div class="form-row">
+                <label>Quantitat</label>
+                <input type="number" id="tallerQty" step="1" min="1" value="1" />
+              </div>
+              <div class="form-row">
+  <label>Total (automàtic)</label>
+  <input type="text" id="tallerTotalCalc" readonly />
+
+</div>
+
+              <div class="actions-row">
+                <button class="btn primary" type="submit">Desar taller</button>
+                <button class="btn subtle" id="tallerCancelBtn" type="button">Cancel·lar</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- PLANTILLES TALLERS (placeholder) -->
+          <div class="card">
+            <div class="card-head">
+              <h3>Plantilles de tallers</h3>
+            </div>
+            <div class="hint">Sense plantilles específiques per ara.</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- HISTORIAL DEL MES -->
+      <div class="card mt">
+        <div class="card-head">
+          <h3>Historial del mes</h3>
+          <div class="kpis">
+            <div class="kpi"><span>Total tallers</span><strong id="tallerTotal">€0,00</strong></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>
+  <button type="button" id="tallerDateSortBtn" class="th-sort">
+    Data <span id="tallerDateSortIcon" class="sort-arrow">▼</span>
+  </button>
+</th>
+<th>Tipus</th><th>Preu</th><th>Quant.</th><th>Total</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="tallerTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FAB: logout -->
+  <button id="logoutBtn" class="fab-logout" title="Tancar sessió">Sortir</button>
+
+<!-- Diàleg: Nova plantilla (ÚNIC) -->
+<dialog id="tplDialog">
+  <form id="tplForm" method="dialog" class="form">
+    <h3 id="tplDialogTitle">Nova plantilla</h3>
+
+    <!-- Tipus de plantilla -->
+    <div class="form-row">
+      <label>Tipus</label>
+      <select id="tplType" required>
+        <option value="ingres">Ingrés / Venda</option>
+        <option value="despesa">Despesa</option>
+      </select>
+    </div>
+
+    <!-- Camps comuns -->
+    <div class="form-row">
+      <label>Peça</label>
+      <input type="text" id="tplTitle" required />
+    </div>
+
+    <div class="form-row">
+      <label>Preu predeterminat (€)</label>
+      <input type="number" id="tplPrice" step="0.01" min="0" />
+    </div>
+
+    <div class="form-row">
+      <label>Imatge</label>
+      <input type="file" id="tplImageFile" accept="image/*" />
+    </div>
+
+    <!-- Camps extra (només vendes) -->
+    <div id="tplExtraFields" class="form-grid" style="display:none">
+      <div class="col">
+        <label>Peça (opcional)</label>
+        <input type="text" id="tplPiece" />
+      </div>
+      <div class="col">
+        <label>Tipus de fang (opcional)</label>
+        <input type="text" id="tplClay" />
+      </div>
+      <div class="col">
+        <label>Color / Disseny (opcional)</label>
+        <input type="text" id="tplDesign" />
+      </div>
+      <div class="col">
+        <label>Tipus de venda</label>
+        <select id="tplSaleType">
+          <option value="">(cap)</option>
+          <option value="stock">Stock</option>
+          <option value="encarrec">Encàrrec</option>
+          <option value="outlet">Outlet</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn subtle" id="cancelTplBtn" type="button">Cancel·lar</button>
+      <button class="btn primary" id="saveTplBtn" type="submit">Desar</button>
+    </div>
+  </form>
+</dialog>
+
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Firebase (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+  <!-- Exportacions -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.1/dist/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- App -->
+  <script src="app.js"></script>
+</body>
+</html>
